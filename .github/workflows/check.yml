@@ -1,0 +1,23 @@
+name: GTFS schedule checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: cargo run --locked
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resolved-cargo-lock
+          path: Cargo.lock
